@@ -4,14 +4,23 @@ import { useSession } from '../context/SessionContext';
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState(null);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const { user, setAuthModalOpen, logout } = useSession();
   const { pathname } = useLocation();
 
   useEffect(() => {
     setMenuOpen(false);
+    setOpenDropdown(null);
     setUserMenuOpen(false);
   }, [pathname]);
+
+  const handleMobileDropdown = (e, name) => {
+    if (window.innerWidth <= 768) {
+      e.preventDefault();
+      setOpenDropdown((prev) => (prev === name ? null : name));
+    }
+  };
 
   const isActive = (path) => pathname === path;
 
@@ -51,12 +60,16 @@ export default function Header() {
           </Link>
 
           <nav>
-            <ul className={`nav ${menuOpen ? 'active' : ''}`} id="mainNav">
+            <ul className={`nav ${menuOpen ? 'open' : ''}`} id="mainNav">
               <li className={isActive('/') ? 'active' : ''}>
                 <Link to="/">Home</Link>
               </li>
-              <li className={isActive('/services') ? 'active' : ''}>
-                <Link to="/services">
+              <li
+                className={`${isActive('/services') ? 'active' : ''} ${
+                  openDropdown === 'services' ? 'open' : ''
+                }`.trim()}
+              >
+                <Link to="/services" onClick={(e) => handleMobileDropdown(e, 'services')}>
                   Services <i className="fas fa-chevron-down" style={{ fontSize: 10, marginLeft: 4 }}></i>
                 </Link>
                 <ul className="dropdown">
@@ -78,11 +91,11 @@ export default function Header() {
                 </ul>
               </li>
               <li
-                className={
+                className={`${
                   ['/about', '/team', '/pricing', '/faq'].includes(pathname) ? 'active' : ''
-                }
+                } ${openDropdown === 'pages' ? 'open' : ''}`.trim()}
               >
-                <Link to="/about">
+                <Link to="/about" onClick={(e) => handleMobileDropdown(e, 'pages')}>
                   Pages <i className="fas fa-chevron-down" style={{ fontSize: 10, marginLeft: 4 }}></i>
                 </Link>
                 <ul className="dropdown">
@@ -181,8 +194,10 @@ export default function Header() {
             </Link>
             <button
               type="button"
-              className="menu-toggle"
-              aria-label="Menu"
+              className={`menu-toggle ${menuOpen ? 'open' : ''}`}
+              aria-label="Toggle navigation menu"
+              aria-expanded={menuOpen}
+              aria-controls="mainNav"
               onClick={() => setMenuOpen((prev) => !prev)}
             >
               <span></span>
